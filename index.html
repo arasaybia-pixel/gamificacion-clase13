@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clase 13 · Plataformas Gamificadas · Máster Gamificación UNIR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── DESIGN TOKENS ── */
+    :root {
+      --bg:        #0d0d1a;
+      --surface:   #13132a;
+      --surface2:  #1a1a35;
+      --border:    rgba(255,255,255,0.08);
+      --accent1:   #7c3aed;   /* violeta */
+      --accent2:   #06b6d4;   /* cian */
+      --accent3:   #f59e0b;   /* ámbar */
+      --accent4:   #10b981;   /* esmeralda */
+      --accent5:   #ef4444;   /* rojo */
+      --text:      #f1f5f9;
+      --muted:     #94a3b8;
+      --radius:    14px;
+      --shadow:    0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    /* ── RESET & BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.7; overflow-x: hidden; }
+    img { max-width: 100%; border-radius: var(--radius); display: block; }
+    a { color: var(--accent2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── PROGRESS BAR ── */
+    #progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3)); width: 0%; z-index: 9999; transition: width 0.1s; }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 3px; left: 0; right: 0; z-index: 1000;
+      background: rgba(13,13,26,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 1rem; padding: 0.75rem 2rem;
+    }
+    .nav-badge { background: var(--accent1); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px; letter-spacing: 0.05em; white-space: nowrap; }
+    .nav-title { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+    .nav-links { display: flex; gap: 0.25rem; margin-left: auto; flex-wrap: wrap; }
+    .nav-links a { font-size: 0.75rem; color: var(--muted); padding: 0.3rem 0.7rem; border-radius: 6px; transition: all 0.2s; }
+    .nav-links a:hover, .nav-links a.active { background: var(--accent1); color: #fff; text-decoration: none; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 8rem 2rem 4rem;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124,58,237,0.25) 0%, transparent 70%),
+                  radial-gradient(ellipse 60% 40% at 80% 80%, rgba(6,182,212,0.15) 0%, transparent 60%),
+                  var(--bg);
+      position: relative; overflow: hidden; text-align: center;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%237c3aed' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    .hero-content { max-width: 900px; position: relative; z-index: 1; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.4); color: var(--accent2); font-size: 0.75rem; font-weight: 600; padding: 0.4rem 1rem; border-radius: 20px; margin-bottom: 1.5rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.15; margin-bottom: 1rem; }
+    .hero h1 span.c1 { color: var(--accent2); }
+    .hero h1 span.c2 { color: var(--accent3); }
+    .hero-sub { font-size: 1.1rem; color: var(--muted); max-width: 680px; margin: 0 auto 2.5rem; }
+    .hero-meta { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2.5rem; }
+    .hero-meta span { font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 0.4rem; }
+    .hero-cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.75rem; border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; text-decoration: none; }
+    .btn-primary { background: var(--accent1); color: #fff; }
+    .btn-primary:hover { background: #6d28d9; transform: translateY(-2px); text-decoration: none; }
+    .btn-secondary { background: rgba(6,182,212,0.15); border: 1px solid rgba(6,182,212,0.4); color: var(--accent2); }
+    .btn-secondary:hover { background: rgba(6,182,212,0.25); transform: translateY(-2px); text-decoration: none; }
+    .btn-amber { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4); color: var(--accent3); }
+    .btn-amber:hover { background: rgba(245,158,11,0.25); transform: translateY(-2px); text-decoration: none; }
+
+    /* Floating cards */
+    .float-cards { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .float-card { position: absolute; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1.25rem; font-size: 0.75rem; font-weight: 600; color: var(--muted); animation: float 6s ease-in-out infinite; white-space: nowrap; }
+    .float-card:nth-child(1) { top: 18%; left: 5%; animation-delay: 0s; border-left: 3px solid var(--accent1); }
+    .float-card:nth-child(2) { top: 30%; right: 5%; animation-delay: 1.5s; border-left: 3px solid var(--accent2); }
+    .float-card:nth-child(3) { bottom: 25%; left: 8%; animation-delay: 3s; border-left: 3px solid var(--accent3); }
+    .float-card:nth-child(4) { bottom: 35%; right: 8%; animation-delay: 4.5s; border-left: 3px solid var(--accent4); }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+    /* ── SECTIONS ── */
+    section { padding: 5rem 2rem; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-label { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent2); margin-bottom: 1rem; }
+    .section-label::before { content: ''; width: 20px; height: 2px; background: var(--accent2); border-radius: 2px; }
+    h2.section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.2; margin-bottom: 1rem; }
+    .section-intro { color: var(--muted); font-size: 1.05rem; max-width: 700px; margin-bottom: 3rem; }
+
+    /* ── PROBLEM ── */
+    #problema { background: linear-gradient(135deg, rgba(124,58,237,0.1) 0%, rgba(6,182,212,0.05) 100%); }
+    .problem-card { background: var(--surface); border: 1px solid rgba(124,58,237,0.3); border-radius: 20px; padding: 3rem; text-align: center; max-width: 800px; margin: 0 auto; position: relative; overflow: hidden; }
+    .problem-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent1), var(--accent2)); }
+    .problem-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .problem-card blockquote { font-family: 'Playfair Display', serif; font-size: clamp(1.3rem, 3vw, 1.8rem); line-height: 1.4; color: var(--text); font-style: italic; }
+    .problem-card blockquote::before { content: '"'; font-size: 4rem; color: var(--accent1); line-height: 0; vertical-align: -1.5rem; margin-right: 0.25rem; }
+
+    /* ── AGENDA ── */
+    #agenda { background: var(--surface); }
+    .agenda-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .agenda-item { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; transition: transform 0.2s, border-color 0.2s; }
+    .agenda-item:hover { transform: translateY(-4px); border-color: var(--accent1); }
+    .agenda-num { font-size: 2rem; font-weight: 900; color: var(--accent1); opacity: 0.4; font-family: 'Playfair Display', serif; line-height: 1; }
+    .agenda-icon { font-size: 1.5rem; }
+    .agenda-item h4 { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+
+    /* ── OBJETIVOS ── */
+    #objetivos { background: var(--bg); }
+    .obj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+    .obj-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; display: flex; gap: 1rem; align-items: flex-start; transition: all 0.2s; }
+    .obj-card:hover { border-color: var(--accent1); transform: translateY(-3px); }
+    .obj-icon { font-size: 2rem; flex-shrink: 0; }
+    .obj-card h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .obj-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── INTRO SECTION ── */
+    #intro { background: var(--surface); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+    .two-col.reverse { direction: rtl; }
+    .two-col.reverse > * { direction: ltr; }
+    @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } .two-col.reverse { direction: ltr; } }
+    .text-block h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 1rem; }
+    .text-block p { color: var(--muted); margin-bottom: 1rem; font-size: 0.95rem; }
+    .highlight-box { background: rgba(124,58,237,0.1); border-left: 4px solid var(--accent1); border-radius: 0 var(--radius) var(--radius) 0; padding: 1.25rem 1.5rem; margin: 1.5rem 0; }
+    .highlight-box p { color: var(--text); font-style: italic; margin: 0; }
+    .highlight-box cite { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; display: block; }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+    .pill { background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.3); color: var(--accent2); font-size: 0.75rem; font-weight: 600; padding: 0.3rem 0.8rem; border-radius: 20px; }
+    .pill.amber { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); color: var(--accent3); }
+    .pill.green { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: var(--accent4); }
+    .pill.violet { background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.3); color: #a78bfa; }
+
+    /* ── PERSONALIZACIÓN ── */
+    #personalizacion { background: var(--bg); }
+    .pers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .pers-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; position: relative; overflow: hidden; transition: all 0.2s; }
+    .pers-card:hover { transform: translateY(-4px); }
+    .pers-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .pers-card.c1::before { background: var(--accent1); }
+    .pers-card.c2::before { background: var(--accent2); }
+    .pers-card.c3::before { background: var(--accent3); }
+    .pers-card .card-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .pers-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .pers-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+
+    /* ── JUEGOS DIGITALES ── */
+    #juegos { background: var(--surface); }
+    .tools-hero { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin-bottom: 3rem; }
+    .tools-hero img { width: 100%; max-height: 400px; object-fit: cover; }
+    .tools-hero-body { padding: 2rem; }
+    .tools-hero-body h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 0.75rem; }
+    .tools-hero-body p { color: var(--muted); font-size: 0.95rem; }
+
+    .platform-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    .platform-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; transition: all 0.2s; }
+    .platform-card:hover { transform: translateY(-4px); border-color: var(--accent2); }
+    .platform-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+    .platform-logo { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+    .platform-logo.quizizz { background: rgba(124,58,237,0.2); }
+    .platform-logo.blooket { background: rgba(6,182,212,0.2); }
+    .platform-logo.gimkit { background: rgba(245,158,11,0.2); }
+    .platform-logo.ufolab { background: rgba(16,185,129,0.2); }
+    .platform-logo.genially { background: rgba(239,68,68,0.2); }
+    .platform-name { font-size: 1.1rem; font-weight: 700; }
+    .platform-tag { font-size: 0.7rem; color: var(--muted); background: var(--surface); padding: 0.2rem 0.6rem; border-radius: 6px; display: inline-block; margin-top: 0.2rem; }
+    .platform-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 1.25rem; line-height: 1.7; }
+    .feature-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+    .feature-list li { font-size: 0.82rem; color: var(--muted); display: flex; align-items: flex-start; gap: 0.5rem; }
+    .feature-list li::before { content: '▸'; color: var(--accent2); flex-shrink: 0; margin-top: 0.1rem; }
+    .platform-link { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1.25rem; font-size: 0.8rem; font-weight: 600; color: var(--accent2); background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.3); padding: 0.4rem 0.9rem; border-radius: 8px; transition: all 0.2s; }
+    .platform-link:hover { background: rgba(6,182,212,0.2); text-decoration: none; }
+
+    /* ── COMPARATIVA ── */
+    #comparativa { background: var(--bg); }
+    .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    thead { background: var(--surface2); }
+    th { padding: 1rem 1.25rem; text-align: left; font-weight: 700; color: var(--text); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .badge-table { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
+    .badge-violet { background: rgba(124,58,237,0.2); color: #a78bfa; }
+    .badge-cyan { background: rgba(6,182,212,0.2); color: var(--accent2); }
+    .badge-amber { background: rgba(245,158,11,0.2); color: var(--accent3); }
+    .badge-green { background: rgba(16,185,129,0.2); color: var(--accent4); }
+    .badge-red { background: rgba(239,68,68,0.2); color: #f87171; }
+
+    /* ── TALLER ── */
+    #taller { background: linear-gradient(135deg, rgba(245,158,11,0.08) 0%, rgba(124,58,237,0.08) 100%); border-top: 1px solid rgba(245,158,11,0.2); border-bottom: 1px solid rgba(245,158,11,0.2); }
+    .taller-header { background: var(--surface); border: 1px solid rgba(245,158,11,0.3); border-radius: 20px; padding: 2.5rem; margin-bottom: 2.5rem; display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; }
+    .taller-badge { background: var(--accent3); color: #000; font-size: 0.75rem; font-weight: 800; padding: 0.5rem 1.25rem; border-radius: 20px; letter-spacing: 0.08em; white-space: nowrap; }
+    .taller-timer { background: rgba(245,158,11,0.1); border: 2px solid var(--accent3); border-radius: 12px; padding: 0.75rem 1.5rem; text-align: center; flex-shrink: 0; }
+    .taller-timer .time { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; color: var(--accent3); line-height: 1; }
+    .taller-timer .time-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+    .taller-header-text h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .taller-header-text p { color: var(--muted); font-size: 0.9rem; }
+
+    .taller-block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; margin-bottom: 1.5rem; }
+    .taller-block-title { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
+    .taller-block-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .taller-block-icon.violet { background: rgba(124,58,237,0.2); }
+    .taller-block-icon.amber { background: rgba(245,158,11,0.2); }
+    .taller-block-icon.cyan { background: rgba(6,182,212,0.2); }
+    .taller-block-icon.green { background: rgba(16,185,129,0.2); }
+    .taller-block-title h4 { font-size: 1rem; font-weight: 700; }
+    .taller-block p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin-bottom: 0.75rem; }
+    .taller-block p:last-child { margin-bottom: 0; }
+
+    .step-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .step { display: flex; gap: 1rem; align-items: flex-start; }
+    .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent1); color: #fff; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0.1rem; }
+    .step-content { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+    .step-content strong { color: var(--text); }
+    .tip-box { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); border-radius: 10px; padding: 0.9rem 1.25rem; margin-top: 0.75rem; font-size: 0.82rem; color: var(--accent4); }
+    .tip-box strong { color: var(--accent4); }
+
+    .reto-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .reto-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; transition: all 0.2s; }
+    .reto-card:hover { border-color: var(--accent3); transform: translateY(-3px); }
+    .reto-letter { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; color: var(--accent3); line-height: 1; margin-bottom: 0.5rem; }
+    .reto-card h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .reto-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+    .reto-tool { display: inline-block; margin-top: 0.5rem; font-size: 0.7rem; font-weight: 600; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: var(--accent3); padding: 0.2rem 0.6rem; border-radius: 6px; }
+
+    /* Rubric */
+    .rubric-table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+    .rubric-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .rubric-table th { background: rgba(124,58,237,0.15); padding: 0.9rem 1rem; text-align: left; font-weight: 700; border-bottom: 1px solid var(--border); }
+    .rubric-table td { padding: 0.8rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--muted); vertical-align: top; line-height: 1.5; }
+    .rubric-table tr:last-child td { border-bottom: none; }
+    .rubric-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .level { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 5px; font-size: 0.68rem; font-weight: 700; }
+    .l4 { background: rgba(16,185,129,0.2); color: var(--accent4); }
+    .l3 { background: rgba(6,182,212,0.2); color: var(--accent2); }
+    .l2 { background: rgba(245,158,11,0.2); color: var(--accent3); }
+    .l1 { background: rgba(239,68,68,0.2); color: #f87171; }
+
+    /* ── RECURSOS ── */
+    #recursos { background: var(--surface); }
+    .recursos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .recurso-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; transition: all 0.2s; }
+    .recurso-card:hover { transform: translateY(-3px); border-color: var(--accent2); }
+    .recurso-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+    .recurso-card h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .recurso-card p { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.75rem; line-height: 1.6; }
+    .recurso-link { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; font-weight: 600; color: var(--accent2); }
+
+    /* ── NEXT CLASS ── */
+    #proxima { background: var(--bg); }
+    .next-card { background: var(--surface); border: 1px solid rgba(16,185,129,0.3); border-radius: 20px; padding: 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+    @media (max-width: 768px) { .next-card { grid-template-columns: 1fr; } }
+    .next-card img { border-radius: var(--radius); }
+    .next-content h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 1rem; }
+    .next-content p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .next-topics { display: flex; flex-direction: column; gap: 0.5rem; }
+    .next-topic { display: flex; align-items: center; gap: 0.75rem; font-size: 0.88rem; color: var(--muted); }
+    .next-topic::before { content: '→'; color: var(--accent4); font-weight: 700; }
+
+    /* ── FOOTER ── */
+    footer { background: var(--surface); border-top: 1px solid var(--border); padding: 2rem; text-align: center; }
+    footer p { color: var(--muted); font-size: 0.8rem; }
+    .footer-nav { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; }
+    .footer-nav a { color: var(--muted); font-size: 0.8rem; }
+    .footer-nav a:hover { color: var(--accent2); }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      nav { padding: 0.5rem 1rem; }
+      .nav-links { display: none; }
+      section { padding: 3rem 1rem; }
+      .taller-header { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <span class="nav-badge">CLASE 13</span>
+  <span class="nav-title">Máster en Gamificación Educativa · UNIR</span>
+  <div class="nav-links">
+    <a href="#problema">Problema</a>
+    <a href="#objetivos">Objetivos</a>
+    <a href="#intro">Introducción</a>
+    <a href="#juegos">Plataformas</a>
+    <a href="#comparativa">Comparativa</a>
+    <a href="#taller">Taller</a>
+    <a href="#recursos">Recursos</a>
+    <a href="#proxima">Próxima clase</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="float-cards">
+    <div class="float-card">🎮 Quizizz · Blooket · Gimkit</div>
+    <div class="float-card">🔐 Escape Rooms Digitales</div>
+    <div class="float-card">🗺️ Rutas no lineales</div>
+    <div class="float-card">⚡ Aprendizaje gamificado</div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">✦ Sesión 9 · Tema 7 · Parte I</div>
+    <h1>
+      Plataformas para<br>
+      <span class="c1">experiencias</span><br>
+      <span class="c2">gamificadas</span>
+    </h1>
+    <p class="hero-sub">Descubre, compara y domina las plataformas digitales que transforman el aula en un espacio de aventura, reto y aprendizaje significativo.</p>
+    <div class="hero-meta">
+      <span>🕐 60 minutos</span>
+      <span>🎓 Máster Universitario en Gamificación Educativa</span>
+      <span>👩‍🏫 Arasay Padrón Álvarez · UNIR</span>
+    </div>
+    <div class="hero-cta">
+      <a href="#problema" class="btn btn-primary">▶ Comenzar la sesión</a>
+      <a href="#taller" class="btn btn-amber">🎯 Ir al taller grupal</a>
+      <a href="#comparativa" class="btn btn-secondary">📊 Ver comparativa</a>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section id="problema">
+  <div class="container">
+    <div class="section-label">🤔 El reto de hoy</div>
+    <div class="problem-card reveal">
+      <div class="problem-icon">🎯</div>
+      <blockquote>¿Qué plataforma gamificada es la más adecuada para crear una experiencia educativa retadora, atractiva y sostenible en el tiempo?</blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- AGENDA -->
+<section id="agenda">
+  <div class="container">
+    <div class="section-label">📋 Agenda</div>
+    <h2 class="section-title">¿Qué veremos hoy?</h2>
+    <p class="section-intro">Cinco bloques de contenido que te darán los criterios, las herramientas y la práctica para tomar decisiones pedagógicas informadas sobre plataformas gamificadas.</p>
+    <div class="agenda-grid">
+      <div class="agenda-item reveal">
+        <div class="agenda-num">01</div>
+        <div class="agenda-icon">🚀</div>
+        <h4>Introducción y objetivos</h4>
+      </div>
+      <div class="agenda-item reveal">
+        <div class="agenda-num">02</div>
+        <div class="agenda-icon">🎨</div>
+        <h4>Personalización del aprendizaje</h4>
+      </div>
+      <div class="agenda-item reveal">
+        <div class="agenda-num">03</div>
+        <div class="agenda-icon">🎮</div>
+        <h4>Juegos digitales para el aprendizaje</h4>
+      </div>
+      <div class="agenda-item reveal">
+        <div class="agenda-num">04</div>
+        <div class="agenda-icon">📊</div>
+        <h4>Comparativa de plataformas</h4>
+      </div>
+      <div class="agenda-item reveal">
+        <div class="agenda-num">05</div>
+        <div class="agenda-icon">🏆</div>
+        <h4>Taller grupal en vivo</h4>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OBJETIVOS -->
+<section id="objetivos">
+  <div class="container">
+    <div class="section-label">🎯 Objetivos de aprendizaje</div>
+    <h2 class="section-title">Al finalizar esta sesión serás capaz de…</h2>
+    <div class="obj-grid">
+      <div class="obj-card reveal">
+        <div class="obj-icon">🔍</div>
+        <div>
+          <h4>Conocer plataformas especializadas</h4>
+          <p>Identificar y describir las principales plataformas digitales para gamificación educativa, sus características diferenciales y sus posibilidades pedagógicas.</p>
+        </div>
+      </div>
+      <div class="obj-card reveal">
+        <div class="obj-icon">⚙️</div>
+        <div>
+          <h4>Crear actividades interactivas</h4>
+          <p>Diseñar actividades con dinámicas de juego y narrativas educativas utilizando al menos una de las plataformas estudiadas.</p>
+        </div>
+      </div>
+      <div class="obj-card reveal">
+        <div class="obj-icon">🔐</div>
+        <div>
+          <h4>Implementar escape rooms virtuales</h4>
+          <p>Aplicar los principios del aprendizaje basado en desafíos para diseñar escape rooms y juegos de aprendizaje colaborativo.</p>
+        </div>
+      </div>
+      <div class="obj-card reveal">
+        <div class="obj-icon">📈</div>
+        <div>
+          <h4>Medir la efectividad</h4>
+          <p>Utilizar los informes y estadísticas de las plataformas para evaluar el impacto de las actividades gamificadas en el aprendizaje.</p>
+        </div>
+      </div>
+      <div class="obj-card reveal">
+        <div class="obj-icon">⚖️</div>
+        <div>
+          <h4>Seleccionar con criterio pedagógico</h4>
+          <p>Aplicar una matriz de criterios para elegir la plataforma más adecuada según el contexto, los objetivos y el perfil del alumnado.</p>
+        </div>
+      </div>
+      <div class="obj-card reveal">
+        <div class="obj-icon">🤝</div>
+        <div>
+          <h4>Fomentar la colaboración</h4>
+          <p>Diseñar experiencias que promuevan el trabajo en equipo, la comunicación y el pensamiento crítico a través de la gamificación.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTRODUCCIÓN -->
+<section id="intro">
+  <div class="container">
+    <div class="section-label">🚀 Introducción</div>
+    <h2 class="section-title">La gamificación como transformación educativa</h2>
+    <div class="two-col reveal">
+      <div class="text-block">
+        <h3>¿Por qué las plataformas gamificadas cambian el juego?</h3>
+        <p>La educación está en constante evolución, y en el centro de esta transformación se encuentran las plataformas gamificadas. Convertir el aprendizaje en una experiencia motivadora y emocionante no solo capta la atención de los estudiantes, sino que también despierta su curiosidad y fomenta un compromiso profundo con el contenido educativo.</p>
+        <p>Estas plataformas no son simples herramientas tecnológicas: son ecosistemas pedagógicos que permiten al docente diseñar experiencias a medida, adaptadas a los diferentes estilos y ritmos de aprendizaje, con retroalimentación inmediata y datos de progreso en tiempo real.</p>
+        <div class="highlight-box">
+          <p>Los estudiantes que participan en entornos gamificados muestran hasta un 89% más de motivación intrínseca y una retención del contenido entre un 40% y un 60% superior a la de los entornos de aprendizaje tradicionales.</p>
+          <cite>— Hamari, Koivisto & Sarsa (2014). Does Gamification Work? A Literature Review.</cite>
+        </div>
+        <div class="pill-list">
+          <span class="pill">Motivación intrínseca</span>
+          <span class="pill amber">Retroalimentación inmediata</span>
+          <span class="pill green">Aprendizaje adaptativo</span>
+          <span class="pill violet">Colaboración activa</span>
+        </div>
+      </div>
+      <div>
+        <img src="images/gamification_students.jpg" alt="Estudiantes en entorno gamificado" loading="lazy" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PERSONALIZACIÓN -->
+<section id="personalizacion">
+  <div class="container">
+    <div class="section-label">🎨 Personalización del aprendizaje</div>
+    <h2 class="section-title">El docente como diseñador de aventuras educativas</h2>
+    <p class="section-intro">Desde escape rooms virtuales que desafían a los estudiantes a resolver acertijos colaborativamente, hasta juegos que convierten la evaluación en una dinámica motivadora. Los docentes son guías que conducen a sus estudiantes a través de aventuras diseñadas a medida.</p>
+    <div class="pers-grid">
+      <div class="pers-card c1 reveal">
+        <div class="card-icon">🧩</div>
+        <h3>Adaptación individual</h3>
+        <p>La gamificación permite personalizar el aprendizaje y hacerlo accesible para estudiantes con diferentes estilos cognitivos, ritmos de aprendizaje y niveles de conocimiento previo. Cada alumno puede avanzar a su propio ritmo sin perder el hilo de la experiencia colectiva.</p>
+        <div class="pill-list" style="margin-top:1rem">
+          <span class="pill violet">Rutas adaptativas</span>
+          <span class="pill violet">Niveles de dificultad</span>
+        </div>
+      </div>
+      <div class="pers-card c2 reveal">
+        <div class="card-icon">📖</div>
+        <h3>Narrativas envolventes</h3>
+        <p>Herramientas como UfoLab, Genially y Canva permiten crear narrativas que conectan a los estudiantes con los contenidos de forma emocional. Una buena historia convierte datos abstractos en experiencias vividas, activando la memoria a largo plazo.</p>
+        <div class="pill-list" style="margin-top:1rem">
+          <span class="pill">Misiones y retos</span>
+          <span class="pill">Personajes y contextos</span>
+        </div>
+      </div>
+      <div class="pers-card c3 reveal">
+        <div class="card-icon">⚡</div>
+        <h3>Transformación del aula</h3>
+        <p>Estas herramientas empoderan a los docentes para innovar y experimentar con nuevas metodologías activas. El aula deja de ser un espacio de transmisión de información y se convierte en un laboratorio de aprendizaje experiencial y colaborativo.</p>
+        <div class="pill-list" style="margin-top:1rem">
+          <span class="pill amber">Aprendizaje activo</span>
+          <span class="pill amber">Colaboración real</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:3rem" class="reveal">
+      <div class="two-col">
+        <div>
+          <img src="images/game_based_learning.jpg" alt="Aprendizaje basado en juegos" loading="lazy" />
+        </div>
+        <div class="text-block">
+          <h3>Principios del aprendizaje basado en desafíos</h3>
+          <p>El aprendizaje basado en desafíos (Challenge-Based Learning) coloca al estudiante en el centro de una situación problemática auténtica que debe resolver aplicando conocimientos, habilidades y creatividad. Las plataformas gamificadas son el vehículo ideal para implementar este enfoque.</p>
+          <p>Tres elementos son clave para que un desafío gamificado sea pedagógicamente efectivo:</p>
+          <div style="display:flex;flex-direction:column;gap:0.75rem;margin-top:1rem">
+            <div style="display:flex;gap:1rem;align-items:flex-start">
+              <span style="background:rgba(124,58,237,0.2);color:#a78bfa;padding:0.3rem 0.7rem;border-radius:8px;font-size:0.75rem;font-weight:700;flex-shrink:0">01</span>
+              <div><strong style="font-size:0.9rem">Narrativa envolvente:</strong> <span style="color:var(--muted);font-size:0.88rem">Define una misión clara y usa imágenes y audios para reforzar la ambientación. Relaciona la historia con los contenidos curriculares.</span></div>
+            </div>
+            <div style="display:flex;gap:1rem;align-items:flex-start">
+              <span style="background:rgba(6,182,212,0.2);color:var(--accent2);padding:0.3rem 0.7rem;border-radius:8px;font-size:0.75rem;font-weight:700;flex-shrink:0">02</span>
+              <div><strong style="font-size:0.9rem">Aprendizaje por descubrimiento:</strong> <span style="color:var(--muted);font-size:0.88rem">Diseña retos que obliguen a analizar antes de responder. Usa acertijos en cadena que promuevan el pensamiento lógico.</span></div>
+            </div>
+            <div style="display:flex;gap:1rem;align-items:flex-start">
+              <span style="background:rgba(245,158,11,0.2);color:var(--accent3);padding:0.3rem 0.7rem;border-radius:8px;font-size:0.75rem;font-weight:700;flex-shrink:0">03</span>
+              <div><strong style="font-size:0.9rem">Sistema de recompensas:</strong> <span style="color:var(--muted);font-size:0.88rem">Usa insignias digitales, establece niveles y crea sistemas de acumulación de puntos para mantener la motivación sostenida.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JUEGOS DIGITALES / PLATAFORMAS -->
+<section id="juegos">
+  <div class="container">
+    <div class="section-label">🎮 Juegos digitales para el aprendizaje</div>
+    <h2 class="section-title">Las plataformas que transforman el aula</h2>
+    <p class="section-intro">Cuando los estudiantes se enfrentan a actividades diseñadas como juegos, no solo aprenden: disfrutan del proceso. Estas son las plataformas que están permitiendo a los docentes transformar contenidos académicos en dinámicas interactivas de alto impacto.</p>
+
+    <div class="tools-hero reveal">
+      <img src="images/gamified_learning_transform.png" alt="Plataformas gamificadas transformando el aprendizaje" loading="lazy" />
+      <div class="tools-hero-body">
+        <h3>¿Cómo elegir la plataforma adecuada?</h3>
+        <p>No existe una plataforma universalmente superior. La elección depende del objetivo pedagógico, el perfil del alumnado, el tiempo disponible y el nivel de complejidad que queremos ofrecer. En las siguientes tarjetas encontrarás las características clave de cada herramienta para que puedas tomar una decisión informada.</p>
+      </div>
+    </div>
+
+    <div class="platform-grid">
+
+      <!-- Quizizz -->
+      <div class="platform-card reveal">
+        <div class="platform-header">
+          <div class="platform-logo quizizz">❓</div>
+          <div>
+            <div class="platform-name">Quizizz</div>
+            <span class="platform-tag">Cuestionarios gamificados</span>
+          </div>
+        </div>
+        <p class="platform-desc">Plataforma de cuestionarios gamificados que permite crear actividades de evaluación formativa con memes, música y efectos de sonido. Destaca por su modo asíncrono, que permite al alumno completar la actividad en su propio tiempo.</p>
+        <ul class="feature-list">
+          <li>Modos en vivo y asíncrono (tarea para casa)</li>
+          <li>Retroalimentación automática e inmediata</li>
+          <li>Informes detallados de progreso por alumno</li>
+          <li>Personalización con imágenes y vídeos</li>
+          <li>Banco de millones de preguntas reutilizables</li>
+          <li>Integración con Google Classroom y Canvas</li>
+        </ul>
+        <a href="https://quizizz.com" target="_blank" class="platform-link">→ Acceder a Quizizz</a>
+      </div>
+
+      <!-- Blooket -->
+      <div class="platform-card reveal">
+        <div class="platform-header">
+          <div class="platform-logo blooket">🎲</div>
+          <div>
+            <div class="platform-name">Blooket</div>
+            <span class="platform-tag">Juegos variados y competición</span>
+          </div>
+        </div>
+        <p class="platform-desc">Plataforma que convierte los cuestionarios en múltiples formatos de juego diferentes, desde batallas de torres hasta exploración de cofres. Su variedad de modos mantiene la motivación alta incluso con el mismo contenido.</p>
+        <ul class="feature-list">
+          <li>Más de 15 modos de juego diferentes</li>
+          <li>Moneda virtual y sistema de coleccionables</li>
+          <li>Competición individual y por equipos</li>
+          <li>Duelos de preguntas en tiempo real</li>
+          <li>Informes de progreso y estadísticas</li>
+          <li>Personalización de avatares y personajes</li>
+        </ul>
+        <a href="https://blooket.com" target="_blank" class="platform-link">→ Acceder a Blooket</a>
+      </div>
+
+      <!-- Gimkit -->
+      <div class="platform-card reveal">
+        <div class="platform-header">
+          <div class="platform-logo gimkit">💰</div>
+          <div>
+            <div class="platform-name">Gimkit</div>
+            <span class="platform-tag">Estrategia y pensamiento crítico</span>
+          </div>
+        </div>
+        <p class="platform-desc">Plataforma que introduce una capa de estrategia en los cuestionarios: los estudiantes ganan dinero virtual respondiendo correctamente y deben decidir cómo invertirlo para potenciar su rendimiento. Fomenta el pensamiento crítico y la toma de decisiones.</p>
+        <ul class="feature-list">
+          <li>Sistema de economía virtual en el juego</li>
+          <li>Potenciadores y mejoras estratégicas</li>
+          <li>Modos colaborativos de construcción de defensas</li>
+          <li>Mapas interactivos de exploración</li>
+          <li>Informes de progreso detallados</li>
+          <li>Creación de kits reutilizables</li>
+        </ul>
+        <a href="https://gimkit.com" target="_blank" class="platform-link">→ Acceder a Gimkit</a>
+      </div>
+
+      <!-- UfoLab -->
+      <div class="platform-card reveal">
+        <div class="platform-header">
+          <div class="platform-logo ufolab">🛸</div>
+          <div>
+            <div class="platform-name">UfoLab</div>
+            <span class="platform-tag">Escape rooms educativos</span>
+          </div>
+        </div>
+        <p class="platform-desc">Plataforma especializada en la creación de escape rooms educativos. Permite diseñar escenarios interactivos con acertijos, pistas y misiones, con rutas no lineales que se adaptan a las respuestas del estudiante.</p>
+        <ul class="feature-list">
+          <li>Misiones con preguntas interactivas y pistas ocultas</li>
+          <li>Rutas no lineales: las respuestas desbloquean nuevas áreas</li>
+          <li>Personalización con imágenes, audios y vídeos</li>
+          <li>Diseño de escenarios inmersivos temáticos</li>
+          <li>Seguimiento del progreso en tiempo real</li>
+          <li>Exportación y compartición sencilla</li>
+        </ul>
+        <a href="https://player.theufolab.com/59d73351-7bcf-4e3d-8191-e703140b1ef9" target="_blank" class="platform-link">→ Ver ejemplo UfoLab</a>
+      </div>
+
+      <!-- Genially -->
+      <div class="platform-card reveal">
+        <div class="platform-header">
+          <div class="platform-logo genially">✨</div>
+          <div>
+            <div class="platform-name">Genially</div>
+            <span class="platform-tag">Narrativas inmersivas y máxima personalización</span>
+          </div>
+        </div>
+        <p class="platform-desc">Plataforma de creación de contenido interactivo y visualmente atractivo. Con sus herramientas de gamificación, los docentes pueden diseñar escape rooms virtuales, juegos interactivos y presentaciones dinámicas de altísima calidad visual.</p>
+        <ul class="feature-list">
+          <li>Plantillas predefinidas para escape rooms y juegos</li>
+          <li>Integración de vídeos, animaciones y mapas interactivos</li>
+          <li>Botones, enlaces y capas de información dinámicas</li>
+          <li>Máxima personalización visual y narrativa</li>
+          <li>Estadísticas de visualización e interacción</li>
+          <li>Colaboración en tiempo real en equipo</li>
+        </ul>
+        <a href="https://view.genially.com/61b32da1af65320ded94bd54" target="_blank" class="platform-link">→ Ver ejemplo Genially</a>
+      </div>
+
+    </div>
+
+    <!-- Escape Room section -->
+    <div style="margin-top:3rem" class="reveal">
+      <div class="two-col reverse">
+        <div class="text-block">
+          <h3>El escape room educativo: aprendizaje por inmersión</h3>
+          <p>El escape room educativo es una de las estrategias más potentes de la gamificación. Coloca al estudiante en un escenario narrativo donde debe resolver una serie de acertijos y desafíos interconectados para "escapar" o completar una misión. Cada reto superado desbloquea el siguiente, creando una experiencia de flujo cognitivo sostenido.</p>
+          <p>A diferencia de un cuestionario tradicional, el escape room exige que el estudiante aplique el conocimiento de forma contextualizada, colabore con sus compañeros y gestione el tiempo bajo presión. Estas condiciones activan los mismos mecanismos cerebrales que el juego, maximizando la motivación y la retención.</p>
+          <div class="highlight-box">
+            <p>El estado de flujo (Csikszentmihalyi, 1990) se produce cuando el nivel de desafío se equilibra con el nivel de habilidad. Los escape rooms bien diseñados son máquinas de generar flujo en el aula.</p>
+            <cite>— Csikszentmihalyi, M. (1990). Flow: The Psychology of Optimal Experience.</cite>
+          </div>
+        </div>
+        <div>
+          <img src="images/digital_escape_room.jpg" alt="Escape room digital educativo" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARATIVA -->
+<section id="comparativa">
+  <div class="container">
+    <div class="section-label">📊 Comparativa de plataformas</div>
+    <h2 class="section-title">¿Cuál es la más adecuada para tu contexto?</h2>
+    <p class="section-intro">No existe una respuesta única. Esta tabla te ofrece los criterios clave para tomar una decisión pedagógica informada según tu objetivo, tu alumnado y el tiempo disponible.</p>
+    <div class="table-wrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th>Plataforma</th>
+            <th>Especialidad</th>
+            <th>Ideal para</th>
+            <th>Característica única</th>
+            <th>Curva de aprendizaje</th>
+            <th>Coste</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Quizizz</strong></td>
+            <td>Cuestionarios gamificados</td>
+            <td>Evaluación formativa continua</td>
+            <td><span class="badge-table badge-violet">Modo asíncrono</span></td>
+            <td>Baja</td>
+            <td>Freemium</td>
+          </tr>
+          <tr>
+            <td><strong>Blooket</strong></td>
+            <td>Juegos variados</td>
+            <td>Diversión y competencia sana</td>
+            <td><span class="badge-table badge-cyan">+15 modos de juego</span></td>
+            <td>Baja</td>
+            <td>Freemium</td>
+          </tr>
+          <tr>
+            <td><strong>Gimkit</strong></td>
+            <td>Estrategia y economía</td>
+            <td>Pensamiento crítico y decisiones</td>
+            <td><span class="badge-table badge-amber">Moneda virtual estratégica</span></td>
+            <td>Media</td>
+            <td>Freemium</td>
+          </tr>
+          <tr>
+            <td><strong>UfoLab</strong></td>
+            <td>Escape rooms</td>
+            <td>Resolución de problemas</td>
+            <td><span class="badge-table badge-green">Rutas no lineales</span></td>
+            <td>Media-Alta</td>
+            <td>Freemium</td>
+          </tr>
+          <tr>
+            <td><strong>Genially</strong></td>
+            <td>Contenido visual interactivo</td>
+            <td>Narrativas inmersivas y escape rooms</td>
+            <td><span class="badge-table badge-red">Máxima personalización</span></td>
+            <td>Media</td>
+            <td>Freemium</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem" class="reveal">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;border-top:3px solid var(--accent1)">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">⚡</div>
+        <h4 style="font-size:0.9rem;margin-bottom:0.4rem">Si necesitas rapidez</h4>
+        <p style="font-size:0.82rem;color:var(--muted)">Quizizz o Blooket son tu mejor opción. Puedes crear una actividad en 10 minutos y lanzarla en clase inmediatamente.</p>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;border-top:3px solid var(--accent2)">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">🧠</div>
+        <h4 style="font-size:0.9rem;margin-bottom:0.4rem">Si buscas profundidad</h4>
+        <p style="font-size:0.82rem;color:var(--muted)">Gimkit introduce estrategia y decisiones. UfoLab y Genially permiten experiencias narrativas complejas y de alto impacto.</p>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;border-top:3px solid var(--accent3)">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">🤝</div>
+        <h4 style="font-size:0.9rem;margin-bottom:0.4rem">Si priorizas colaboración</h4>
+        <p style="font-size:0.82rem;color:var(--muted)">Los escape rooms de UfoLab y Genially son ideales para trabajo en equipo con roles diferenciados y resolución conjunta.</p>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;border-top:3px solid var(--accent4)">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">📊</div>
+        <h4 style="font-size:0.9rem;margin-bottom:0.4rem">Si necesitas datos</h4>
+        <p style="font-size:0.82rem;color:var(--muted)">Quizizz y Gimkit ofrecen los informes más detallados por alumno, ideales para evaluación formativa y seguimiento individualizado.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TALLER GRUPAL -->
+<section id="taller">
+  <div class="container">
+    <div class="section-label">🏆 Taller grupal en vivo</div>
+    <h2 class="section-title">¡Pon en práctica lo aprendido!</h2>
+
+    <div class="taller-header reveal">
+      <span class="taller-badge">⚡ TALLER GRUPAL</span>
+      <div class="taller-timer">
+        <div class="time">20'</div>
+        <div class="time-label">minutos</div>
+      </div>
+      <div class="taller-header-text">
+        <h3>Diseña tu primera experiencia gamificada en vivo</h3>
+        <p>Vais a crear, publicar y compartir un prototipo de actividad gamificada usando una de las plataformas estudiadas. No se trata de la perfección: se trata del primer paso real hacia el diseño de experiencias que transforman el aprendizaje.</p>
+      </div>
+    </div>
+
+    <!-- Objetivo -->
+    <div class="taller-block reveal">
+      <div class="taller-block-title">
+        <div class="taller-block-icon violet">🎯</div>
+        <h4>Objetivo del taller</h4>
+      </div>
+      <p>Diseñar y publicar un prototipo de actividad gamificada que integre al menos una plataforma de las estudiadas hoy, aplicando criterios pedagógicos conscientes: objetivo de aprendizaje claro, mecánica de juego coherente y al menos un elemento de narrativa o desafío. El prototipo debe conectar con los recursos multimedia que habéis creado en la Actividad 2.</p>
+    </div>
+
+    <!-- Motivación -->
+    <div class="taller-block reveal" style="border-left:3px solid var(--accent3)">
+      <div class="taller-block-title">
+        <div class="taller-block-icon amber">🔥</div>
+        <h4>¿Por qué hacemos esto ahora?</h4>
+      </div>
+      <p>Hasta este momento habéis analizado plataformas, comparado características y visto ejemplos. Pero el conocimiento que no se practica se olvida en 24 horas. Este taller es el momento en que el conocimiento se convierte en competencia real.</p>
+      <p>Pensad en vuestros futuros estudiantes: ellos no aprenderán a gamificar viendo presentaciones. Aprenderán diseñando, equivocándose y mejorando. Vosotros, como docentes, debéis vivir ese proceso primero para poder guiarlos después con autenticidad.</p>
+      <div class="highlight-box" style="background:rgba(245,158,11,0.08);border-left-color:var(--accent3)">
+        <p>La experiencia directa con la herramienta es irreemplazable. Cada decisión que toméis hoy —qué tipo de pregunta elegir, qué narrativa usar, qué mecánica encaja mejor— os está formando como diseñadores de aprendizaje.</p>
+      </div>
+    </div>
+
+    <!-- Retos a elegir -->
+    <div class="taller-block reveal">
+      <div class="taller-block-title">
+        <div class="taller-block-icon cyan">🗺️</div>
+        <h4>Elige tu reto</h4>
+      </div>
+      <p>Cada equipo elige <strong>uno</strong> de los siguientes retos. Podéis proponer un tema propio siempre que esté relacionado con vuestra asignatura o área de especialización:</p>
+      <div class="reto-grid" style="margin-top:1.25rem">
+        <div class="reto-card">
+          <div class="reto-letter">A</div>
+          <h4>Cuestionario gamificado temático</h4>
+          <p>Crea un cuestionario de 8-10 preguntas sobre un tema de tu asignatura con imágenes, retroalimentación personalizada y al menos un elemento narrativo (historia de fondo, personaje, misión).</p>
+          <span class="reto-tool">Quizizz o Blooket</span>
+        </div>
+        <div class="reto-card">
+          <div class="reto-letter">B</div>
+          <h4>Desafío estratégico con economía</h4>
+          <p>Diseña un kit de Gimkit donde los estudiantes deban responder preguntas y tomar decisiones estratégicas de inversión. Incluye al menos 3 potenciadores con justificación pedagógica.</p>
+          <span class="reto-tool">Gimkit</span>
+        </div>
+        <div class="reto-card">
+          <div class="reto-letter">C</div>
+          <h4>Escape room de iniciación</h4>
+          <p>Diseña las primeras 3 pantallas de un escape room educativo con una misión clara, una pista oculta y al menos un acertijo que requiera aplicar conocimiento de la asignatura.</p>
+          <span class="reto-tool">UfoLab o Genially</span>
+        </div>
+        <div class="reto-card">
+          <div class="reto-letter">D</div>
+          <h4>Experiencia interactiva narrativa</h4>
+          <p>Crea una presentación interactiva en Genially que integre los recursos multimedia de la Actividad 2 (imagen editada + audio) dentro de una narrativa gamificada con al menos 2 elementos interactivos.</p>
+          <span class="reto-tool">Genially</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paso a paso -->
+    <div class="taller-block reveal">
+      <div class="taller-block-title">
+        <div class="taller-block-icon green">📋</div>
+        <h4>Orientación paso a paso</h4>
+      </div>
+      <div class="step-list">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content"><strong>Elegid el reto y la plataforma (2 min).</strong> Decidid en equipo qué reto vais a abordar y qué plataforma usaréis. Si ya tenéis cuenta creada, perfecto. Si no, registraos con vuestro correo en menos de 1 minuto.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content"><strong>Definid el objetivo pedagógico (2 min).</strong> Antes de abrir la plataforma, escribid en un documento compartido: ¿qué debe saber o poder hacer el alumno al terminar esta actividad? Esa frase es vuestro norte de diseño.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content"><strong>Diseñad el prototipo (12 min).</strong> Cread el contenido en la plataforma elegida. No busquéis la perfección: buscad que funcione y que tenga intencionalidad pedagógica. Usad los recursos de la Actividad 2 si podéis integrarlos.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content"><strong>Publicad y compartid el enlace (1 min).</strong> Generáis el enlace público de vuestra actividad y lo pegáis en el chat de la clase.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-content"><strong>Presentación oral del equipo (3 min).</strong> Cada equipo tiene 3 minutos para responder: ¿Qué plataforma elegisteis y por qué? ¿Cuál es el objetivo pedagógico? ¿Qué elemento os parece más potente de lo que habéis creado?</div>
+        </div>
+      </div>
+      <div class="tip-box">
+        <strong>💡 Consejo clave:</strong> La mejor actividad gamificada no es la más bonita ni la más larga: es la que tiene el objetivo pedagógico más claro y la mecánica de juego más coherente con ese objetivo. Diseñad con intención.
+      </div>
+    </div>
+
+    <!-- Resultado esperado -->
+    <div class="taller-block reveal" style="border-left:3px solid var(--accent4)">
+      <div class="taller-block-title">
+        <div class="taller-block-icon green">✅</div>
+        <h4>Resultado esperado</h4>
+      </div>
+      <p>Al finalizar el taller, cada equipo habrá producido y compartido:</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.75rem;margin-top:1rem">
+        <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:1rem;font-size:0.85rem;color:var(--muted)"><span style="color:var(--accent4);font-weight:700">01 ·</span> Un prototipo de actividad gamificada funcional y publicado</div>
+        <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:1rem;font-size:0.85rem;color:var(--muted)"><span style="color:var(--accent4);font-weight:700">02 ·</span> Un enlace público compartido en el chat de la clase</div>
+        <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:1rem;font-size:0.85rem;color:var(--muted)"><span style="color:var(--accent4);font-weight:700">03 ·</span> Una justificación oral de las decisiones pedagógicas tomadas</div>
+        <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:1rem;font-size:0.85rem;color:var(--muted)"><span style="color:var(--accent4);font-weight:700">04 ·</span> Una reflexión sobre qué mejoraríais con más tiempo</div>
+      </div>
+    </div>
+
+    <!-- Rúbrica de evaluación del taller -->
+    <div class="taller-block reveal">
+      <div class="taller-block-title">
+        <div class="taller-block-icon violet">📐</div>
+        <h4>Criterios de evaluación del taller</h4>
+      </div>
+      <p style="margin-bottom:1.25rem">Esto es lo que vamos a valorar en la presentación de cada equipo. Tenedlo en cuenta desde el inicio del diseño:</p>
+      <div class="rubric-table-wrap">
+        <table class="rubric-table">
+          <thead>
+            <tr>
+              <th>Criterio</th>
+              <th><span class="level l4">Excelente · 4</span></th>
+              <th><span class="level l3">Bien · 3</span></th>
+              <th><span class="level l2">En desarrollo · 2</span></th>
+              <th><span class="level l1">Iniciando · 1</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Objetivo pedagógico</strong></td>
+              <td>Claro, medible y perfectamente alineado con la mecánica de juego elegida</td>
+              <td>Claro y presente, aunque la alineación con la mecánica podría mejorarse</td>
+              <td>Mencionado pero poco desarrollado o desconectado del diseño</td>
+              <td>No se evidencia un objetivo pedagógico explícito</td>
+            </tr>
+            <tr>
+              <td><strong>Elección de plataforma</strong></td>
+              <td>Justificada con criterios pedagógicos específicos y coherentes con el objetivo</td>
+              <td>Justificada de forma general con algún criterio pedagógico</td>
+              <td>Elegida sin justificación clara o por familiaridad previa</td>
+              <td>No se justifica la elección de la plataforma</td>
+            </tr>
+            <tr>
+              <td><strong>Diseño de la actividad</strong></td>
+              <td>Estructura clara, mecánica coherente, narrativa presente y al menos 1 elemento interactivo bien integrado</td>
+              <td>Estructura clara y mecánica funcional, con algún elemento narrativo</td>
+              <td>Actividad funcional pero sin narrativa ni elementos diferenciadores</td>
+              <td>Actividad incompleta o sin estructura pedagógica reconocible</td>
+            </tr>
+            <tr>
+              <td><strong>Presentación oral</strong></td>
+              <td>Clara, reflexiva y fundamentada; responde las 3 preguntas con profundidad y autocrítica</td>
+              <td>Responde las 3 preguntas con claridad y alguna reflexión</td>
+              <td>Responde parcialmente o de forma superficial</td>
+              <td>Muy breve, sin reflexión pedagógica</td>
+            </tr>
+            <tr>
+              <td><strong>Conexión con Actividad 2</strong></td>
+              <td>Integra de forma creativa y coherente los recursos multimedia de la Actividad 2</td>
+              <td>Menciona o integra parcialmente los recursos de la Actividad 2</td>
+              <td>Reconoce la conexión pero no la materializa en el diseño</td>
+              <td>No establece ninguna conexión con la Actividad 2</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECURSOS -->
+<section id="recursos">
+  <div class="container">
+    <div class="section-label">🔗 Recursos de la sesión</div>
+    <h2 class="section-title">Todo lo que necesitas para empezar</h2>
+    <p class="section-intro">Accede directamente a las plataformas y recursos de referencia de esta sesión.</p>
+    <div class="recursos-grid">
+      <div class="recurso-card reveal">
+        <div class="recurso-icon">❓</div>
+        <h4>Quizizz</h4>
+        <p>Cuestionarios gamificados con modo asíncrono e informes detallados.</p>
+        <a href="https://quizizz.com" target="_blank" class="recurso-link">→ Acceder a Quizizz</a>
+      </div>
+      <div class="recurso-card reveal">
+        <div class="recurso-icon">🎲</div>
+        <h4>Blooket</h4>
+        <p>Más de 15 modos de juego para convertir cualquier cuestionario en una aventura.</p>
+        <a href="https://blooket.com" target="_blank" class="recurso-link">→ Acceder a Blooket</a>
+      </div>
+      <div class="recurso-card reveal">
+        <div class="recurso-icon">💰</div>
+        <h4>Gimkit</h4>
+        <p>Estrategia, economía virtual y pensamiento crítico en cada sesión.</p>
+        <a href="https://gimkit.com" target="_blank" class="recurso-link">→ Acceder a Gimkit</a>
+      </div>
+      <div class="recurso-card reveal">
+        <div class="recurso-icon">🛸</div>
+        <h4>UfoLab</h4>
+        <p>Escape rooms educativos con rutas no lineales y misiones interactivas.</p>
+        <a href="https://player.theufolab.com/59d73351-7bcf-4e3d-8191-e703140b1ef9" target="_blank" class="recurso-link">→ Ver ejemplo UfoLab</a>
+      </div>
+      <div class="recurso-card reveal">
+        <div class="recurso-icon">✨</div>
+        <h4>Genially — Escape Room 1</h4>
+        <p>Ejemplo de escape room interactivo creado con Genially: Numerwarts.</p>
+        <a href="https://view.genially.com/65279e667edd580011af8c32/interactive-content-numerwarts" target="_blank" class="recurso-link">→ Ver ejemplo</a>
+      </div>
+      <div class="recurso-card reveal">
+        <div class="recurso-icon">🎃</div>
+        <h4>Genially — Escape Room 2</h4>
+        <p>Ejemplo de escape room temático: Pesadilla antes de Navidad.</p>
+        <a href="https://view.genially.com/61b32da1af65320ded94bd54/interactive-content-pesadilla-antes-de-navidad" target="_blank" class="recurso-link">→ Ver ejemplo</a>
+      </div>
+      <div class="recurso-card reveal">
+        <div class="recurso-icon">📚</div>
+        <h4>Escape room educativa</h4>
+        <p>Artículo de referencia sobre aprendizaje basado en desafíos y escape rooms.</p>
+        <a href="https://significativa.org/escape-room-educativa/" target="_blank" class="recurso-link">→ Leer artículo</a>
+      </div>
+      <div class="recurso-card reveal">
+        <div class="recurso-icon">🔬</div>
+        <h4>Hamari et al. (2014)</h4>
+        <p>Revisión de literatura: ¿funciona la gamificación? Evidencia empírica.</p>
+        <a href="https://scholar.google.com/scholar?q=Does+Gamification+Work+Hamari+2014" target="_blank" class="recurso-link">→ Buscar en Scholar</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRÓXIMA CLASE -->
+<section id="proxima">
+  <div class="container">
+    <div class="section-label">🔭 Próxima sesión</div>
+    <h2 class="section-title">¿Qué viene en la Clase 14?</h2>
+    <div class="next-card reveal">
+      <img src="images/escape_room_edutopia.jpg" alt="Escape room educativo avanzado" loading="lazy" />
+      <div class="next-content">
+        <h3>Tema 7 · Parte II — Plataformas para entornos gamificados interactivos</h3>
+        <p>En la Clase 14 profundizaremos en el diseño avanzado de experiencias gamificadas, con un taller práctico completo de creación de escape rooms con Genially. También se presentará la Actividad 3.</p>
+        <div class="next-topics">
+          <div class="next-topic">7.3 Plataformas para la creación de entornos gamificados interactivos</div>
+          <div class="next-topic">¿Qué tipos de retos activan el pensamiento crítico y la creatividad?</div>
+          <div class="next-topic">Presentación de la Actividad 3</div>
+          <div class="next-topic">Taller 2: ¿Cómo crear un escape room interactivo con Genially?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-nav">
+    <a href="#problema">Problema</a>
+    <a href="#objetivos">Objetivos</a>
+    <a href="#intro">Introducción</a>
+    <a href="#juegos">Plataformas</a>
+    <a href="#comparativa">Comparativa</a>
+    <a href="#taller">Taller</a>
+    <a href="#recursos">Recursos</a>
+    <a href="#proxima">Próxima clase</a>
+  </div>
+  <p>Clase 13 · Tema 7 · Máster Universitario en Gamificación Educativa · UNIR · Arasay Padrón Álvarez</p>
+</footer>
+
+<script>
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('progress-bar').style.width = (scrollTop / docHeight * 100) + '%';
+  });
+
+  // Active nav link
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { threshold: 0.35 });
+  sections.forEach(s => observer.observe(s));
+
+  // Scroll reveal
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+</script>
+</body>
+</html>
